@@ -61,6 +61,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset
 .thm button[aria-pressed=true]{color:var(--bg)}
 .thm b{display:inline-block;font-weight:400;transition:transform .5s ease}
 .thm button[aria-pressed=true] b{transform:rotate(360deg) scale(1.15)}
+
+.adm{background:var(--card)}
+.adm h2{font-size:22px;margin:0 0 4px}.adm h3{font-size:17px;margin:24px 0 8px}
+.adm label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+.adm input[type=text],.adm input[type=password],.adm select{font:inherit;font-size:16px;min-height:46px;width:100%;max-width:520px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.adm input[type=file]{font:inherit;font-size:15px;max-width:100%}
+.btn{font:inherit;font-size:16px;font-weight:500;min-height:46px;padding:0 20px;border-radius:99px;border:0;background:var(--blue);color:var(--bg);cursor:pointer;margin-top:14px}
+.btn.sub{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.5;cursor:default}
+.fl{list-style:none;padding:0;margin:8px 0;font-size:14px}.fl li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.fl span:last-child{white-space:nowrap;color:var(--mut)}
+#upMsg{margin-top:12px;font-weight:500;overflow-wrap:anywhere}
 @media(max-width:520px){.thm button span{display:none}.n{grid-template-columns:1fr}.st{text-align:left}.st b{display:inline;margin-right:8px}}
 @media(prefers-reduced-motion:reduce){.thm i,.thm b,body{transition:none}}
 </style>
@@ -84,6 +96,31 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset
   </div>
   <p class="mut" style="margin-top:18px">요약은 참고용이에요. 최종 자격과 일정은 각 공고문 원문이 기준이에요. LH 마이홈 1600-1004 · SH 콜센터 1600-3456</p>
 </div></main>
+
+<section class="band adm" id="adm" hidden><div class="wrap">
+  <h2>공고 올리기 (관리자)</h2>
+  <p class="mut">공고 PDF·일정 캡처·팸플릿을 올리면 다음 확인 때 요약 공고가 만들어져요. 공개된 자료만 올리세요.</p>
+  <div id="tokBox">
+    <label for="tok">GitHub 토큰 (이 저장소 쓰기 권한)</label>
+    <input id="tok" type="password" autocomplete="off" spellcheck="false">
+    <div><button class="btn" id="tokSave" type="button">토큰 확인 후 저장</button></div>
+    <p class="mut" style="margin-top:8px">토큰은 이 기기의 브라우저에만 저장되고 GitHub로만 전송돼요.</p>
+  </div>
+  <form id="up" hidden>
+    <label for="agc">기관</label>
+    <select id="agc"><option>LH</option><option>SH</option></select>
+    <label for="memo">메모 (선택 · 예: 공고 링크, 특이사항)</label>
+    <input id="memo" type="text" maxlength="300">
+    <label for="files">파일 (PDF·PNG·JPG·ZIP, 여러 개 선택 가능)</label>
+    <input id="files" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.zip,application/pdf,image/png,image/jpeg">
+    <ul class="fl" id="fl"></ul>
+    <button class="btn" id="go" type="submit" disabled>공고 만들기</button>
+    <button class="btn sub" id="tokDel" type="button">토큰 지우기</button>
+  </form>
+  <div id="upMsg" role="status"></div>
+  <h3>올린 묶음</h3>
+  <ul class="fl" id="batches"><li><span class="mut">토큰을 저장하면 보여요.</span><span></span></li></ul>
+</div></section>
 
 <script>
 {
@@ -120,6 +157,45 @@ const RT=document.documentElement;
 function setT(t){if(t)RT.dataset.theme=t;const eff=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.querySelectorAll('.thm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===eff));$('.thm').dataset.on=eff;try{if(t)localStorage.setItem('lhT',t)}catch(e){}}
 let t0=null;try{t0=localStorage.getItem('lhT')}catch(e){}setT(t0||'');
 $('.thm').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setT(b.dataset.t)});
+
+// ── 관리자: 주소 끝 #admin 또는 제목 5번 탭 ──
+const REPO='cksdnxn/cheongyak_list',API='https://api.github.com/repos/'+REPO,MAXMB=45;
+let tok='';try{tok=localStorage.getItem('cyTok')||''}catch(e){}
+const msg=t=>{$('#upMsg').textContent=t};
+const gh=(path,opt={})=>fetch(API+path,{...opt,headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'}});
+function showAdm(){$('#adm').hidden=false;$('#tokBox').hidden=!!tok;$('#up').hidden=!tok;if(tok)loadB();$('#adm').scrollIntoView({behavior:'smooth'})}
+if(location.hash==='#admin')showAdm();
+addEventListener('hashchange',()=>{if(location.hash==='#admin')showAdm()});
+let taps=0,tapT=0;$('h1').addEventListener('click',()=>{const n=Date.now();taps=n-tapT<600?taps+1:1;tapT=n;if(taps>=5){taps=0;showAdm()}});
+$('#tokSave').addEventListener('click',async()=>{const v=$('#tok').value.trim();if(!v)return;tok=v;msg('토큰 확인 중…');
+  try{const r=await gh('');const j=await r.json();if(!r.ok||!j.permissions||!j.permissions.push){tok='';msg('이 저장소에 쓰기 권한이 없는 토큰이에요.');return}
+    try{localStorage.setItem('cyTok',tok)}catch(e){}$('#tok').value='';msg('토큰 저장됨.');showAdm()}catch(e){tok='';msg('확인 실패: 인터넷 연결을 확인하세요.')}});
+$('#tokDel').addEventListener('click',()=>{tok='';try{localStorage.removeItem('cyTok')}catch(e){}msg('토큰을 지웠어요.');showAdm()});
+const safe=n=>n.normalize('NFC').replace(/[\\/?%*:|"<>#\s]+/g,'_').slice(-120);
+const mb=b=>(b/1048576).toFixed(1)+'MB';
+$('#files').addEventListener('change',()=>{const F=[...$('#files').files];
+  $('#fl').replaceChildren(...F.map(f=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=f.name;b.textContent=f.size>MAXMB*1048576?'너무 큼('+mb(f.size)+')':mb(f.size);li.append(a,b);return li}));
+  $('#go').disabled=!F.length||F.some(f=>f.size>MAXMB*1048576)});
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+const put=(path,content,m)=>gh('/contents/'+path.split('/').map(encodeURIComponent).join('/'),{method:'PUT',body:JSON.stringify({message:m,content,branch:'main'})});
+$('#up').addEventListener('submit',async e=>{e.preventDefault();const F=[...$('#files').files];if(!F.length||!tok)return;
+  const d=new Date(),z=n=>String(n).padStart(2,'0');
+  const batch=$('#agc').value.toLowerCase()+'-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds());
+  $('#go').disabled=true;const names=[];
+  try{for(let i=0;i<F.length;i++){msg(`올리는 중 ${i+1}/${F.length}: ${F[i].name}`);const nm=safe(F[i].name);
+      const r=await put(`inbox/${batch}/${nm}`,await b64(F[i]),`inbox: ${batch} 파일 추가`);if(!r.ok)throw new Error(F[i].name+' ('+r.status+')');names.push(nm)}
+    const req={batch,agency:$('#agc').value,memo:$('#memo').value.trim(),files:names,createdAt:d.toISOString()};
+    const r=await put(`inbox/${batch}/request.json`,btoa(unescape(encodeURIComponent(JSON.stringify(req,null,1)))),`inbox: ${batch} 공고 만들기 요청`);
+    if(!r.ok)throw new Error('request.json ('+r.status+')');
+    msg('올리기 완료. 다음 확인 때 요약 공고가 만들어져요.');$('#up').reset();$('#fl').replaceChildren();loadB();
+  }catch(err){msg('실패: '+err.message+' · 다시 시도해 주세요.');$('#go').disabled=false}});
+async function loadB(){const ul=$('#batches');const row=(a,b)=>{const li=document.createElement('li'),x=document.createElement('span'),y=document.createElement('span');x.textContent=a;y.textContent=b;li.append(x,y);return li};
+  try{const [r,p]=await Promise.all([gh('/contents/inbox?ref=main'),fetch('processed.json',{cache:'no-cache'}).then(x=>x.ok?x.json():[]).catch(()=>[])]);
+    if(r.status===404){ul.replaceChildren(row('아직 올린 묶음이 없어요.',''));return}
+    const L=(await r.json()).filter(x=>x.type==='dir').map(x=>x.name).sort().reverse().slice(0,20);
+    const done=new Map(p.map(x=>[x.batch,x]));
+    ul.replaceChildren(...(L.length?L.map(b=>row(b,done.has(b)?(done.get(b).status==='failed'?'실패: '+(done.get(b).reason||''):'완료'):'대기 중')):[row('아직 올린 묶음이 없어요.','')]));
+  }catch(e){ul.replaceChildren(row('목록을 불러오지 못했어요.',''))}}
 // install
 let dp=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').hidden=false});
