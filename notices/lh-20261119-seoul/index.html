@@ -96,6 +96,15 @@ ul.l{padding-left:20px;margin:8px 0}ul.l li{margin:4px 0}
 .warn{border-left:4px solid var(--hot);padding:12px 16px;background:var(--card);border-radius:0 12px 12px 0;margin:10px 0}
 pre,.scroll{overflow-x:auto}
 .q{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px}.q.ok{color:var(--ok);background:light-dark(#e3f6ec,#0f2b1e)}.q.mid{color:light-dark(#8a5a00,#f2c15e);background:light-dark(#fff4d6,#33280f)}.q.bad{color:var(--hot);background:light-dark(#fff0ec,#331a14)}
+.calc{margin:6px 0 14px;padding:14px;border-radius:14px;background:var(--blueBg)}
+.calc label{display:block;font-weight:700;margin-bottom:8px}
+.calc .cr{display:flex;align-items:center;gap:8px}
+.calc input[type=number]{font:inherit;font-size:18px;font-weight:700;width:100%;max-width:200px;min-height:46px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:right}
+.calc input[type=range]{width:100%;margin:12px 0 4px;accent-color:var(--blue);min-height:28px}
+.calc .rg{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.calc .big{font-size:22px;font-weight:700;line-height:1.25;margin-top:10px;font-variant-numeric:tabular-nums}
+.calc .big em{font-style:normal;color:var(--blue)}
+.calc .sub{font-size:14px;color:var(--mut);margin-top:2px}.calc .no{color:var(--hot);font-weight:700}
 .pl{display:grid;gap:10px;margin:8px 0 12px}
 .pb{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;cursor:zoom-in;font:inherit;color:#121418;text-align:left}
 .pb img{display:block;width:100%;height:auto}.pb span{display:block;padding:8px 12px;font-size:13px;background:var(--card);color:var(--mut)}
@@ -240,6 +249,16 @@ const RT=document.documentElement;function setT(t){if(t)RT.dataset.theme=t;else 
 let t0=null;try{t0=localStorage.getItem('lhT')}catch(e){}setT(t0||RT.dataset.theme||'');
 document.querySelector('.thm').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setT(b.dataset.t)});
 const cxs=['전체','강동천호','LH수서1','LH수서2'];
+
+// 내 보증금 → 월임대료 계산 (100만원 단위 전환, 증액 연 6%·감액 연 3.5%, 한도는 공고문 표 기준)
+let have=null;try{const v=localStorage.getItem('lhHave');if(v!==null&&v!=='')have=+v}catch(e){}
+function calc(d){const x=r(d),base=x[0]/10,A=have==null?base:have;let n;
+ if(A>=base)n=Math.min(Math.floor((A-base)/100),x[2]/1000);else n=-Math.min(Math.ceil((base-A)/100),x[5]/1000);
+ const dep=base+n*100,rent=n>=0?x[1]-n*5000:Math.floor((x[1]+(-n)*1e6*0.035/12)/10)*10;
+ return {dep,rent,short:Math.max(0,dep-A),spare:Math.max(0,A-dep),n,min:x[6]/10,max:x[3]/10,base}}
+function calcOut(d){const c=calc(d);
+ if(c.short>0)return `<div class="big no">보증금이 ${won(c.short)}만원 부족해요</div><div class="sub">최대로 낮춰도 보증금 ${won(c.min)}만원이 필요해요 (그때 월 ${won(r(d)[7])}원).</div>`;
+ return `<div class="big">보증금 ${won(c.dep)}만원 → <em>월 ${won(c.rent)}원</em></div><div class="sub">${c.n===0?'기본 조건 그대로':(c.n>0?`기본보다 보증금 ${won(c.n*100)}만원 ↑, 월세 ${won(r(d)[1]-c.rent)}원 ↓`:`기본보다 보증금 ${won(-c.n*100)}만원 ↓, 월세 ${won(c.rent-r(d)[1])}원 ↑`)}${c.spare>0?` · 남는 돈 ${won(c.spare)}만원`:''}</div><div class="sub">공고일 기준 금액이에요. 전환은 100만원 단위이고, 실제 금액은 계약 때 다시 정해져요.</div>`}
 function drawF(){$('#flt').innerHTML=cxs.map(c=>`<button data-c="${c}" aria-pressed="${c===cx}">${c}</button>`).join('')}
 function r(d){return inc?d.r1:d.r0}
 function draw(){
@@ -263,6 +282,11 @@ function draw(){
   <dt>계약금</dt><dd>${won(Math.round(x[0]*50))}원 (보증금 5%)</dd>
   <dt>구조</dt><dd>${d.lay}</dd>
   <dt>난방·거주</dt><dd>${d.heat} · 청년 최대 10년</dd></dl>
+  <div class="calc"><label for="hv">내 보증금으로 월임대료 계산</label>
+   <div class="cr"><input id="hv" type="number" inputmode="numeric" min="0" step="100" value="${have==null?x[0]/10:have}"><span>만원</span></div>
+   <input id="hr" type="range" min="${x[6]/10}" max="${x[3]/10}" step="100" value="${calc(d).dep}" aria-label="보증금 조절">
+   <div class="rg"><span>최소 ${won(x[6]/10)}만</span><span>기본 ${won(x[0]/10)}만</span><span>최대 ${won(x[3]/10)}만</span></div>
+   <div id="co">${calcOut(d)}</div></div>
   <div class="pl">${d.plans.map(f=>`<button class="pb" data-src="${PLAN[f]}" aria-label="평면도 크게 보기"><img src="${PLAN[f]}" alt="${d.cx} ${lbl(f)} 평면도" loading="lazy"><span>${lbl(f)} 평면도 · 눌러서 크게</span></button>`).join('')}</div>
   ${d.memo?`<p>${d.memo}</p>`:''}<p class="note">${inc?'소득 있음':'소득 없음'} 기준. 보증금↔월세 전환은 100만원 단위(증액 6%, 감액 3.5%).</p>`;
  $('#tbl').innerHTML=`<thead><tr><th>단지·타입</th><th>전용㎡</th><th>금회</th><th>기존예비</th><th>대기지수</th><th>보증금</th><th>월임대료</th><th>모집 구분</th></tr></thead><tbody>`+
@@ -275,6 +299,8 @@ $('#cards').addEventListener('click',e=>{const b=e.target.closest('.c');if(!b)re
 ['so0','so1','so2'].forEach((k,i)=>$('#'+k).addEventListener('click',()=>{so=i;draw()}));
 $('#inc1').addEventListener('click',()=>{inc=1;draw()});$('#inc0').addEventListener('click',()=>{inc=0;draw()});
 drawF();draw();
+$('#det').addEventListener('input',e=>{const t=e.target;if(t.id!=='hv'&&t.id!=='hr')return;have=Math.max(0,+t.value||0);const d=D.find(d=>d.id===sel);
+ if(t.id==='hr')$('#hv').value=have;else $('#hr').value=calc(d).dep;$('#co').innerHTML=calcOut(d);try{localStorage.setItem('lhHave',have)}catch(e){}});
 const dlg=$('#dlg');
 $('#det').addEventListener('click',e=>{const b=e.target.closest('.pb');if(!b)return;$('#dimg').src=b.dataset.src;try{dlg.showModal()}catch(err){dlg.setAttribute('open','')}});
 $('#dx').addEventListener('click',()=>dlg.close());dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
