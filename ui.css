@@ -122,3 +122,14 @@ body.side-open .mg{grid-template-columns:repeat(4,minmax(0,1fr))}
 
 .tag.ok{background:light-dark(#dff5e8,#12301f);color:var(--ok)}
 .n:has(.tag.ok){border-right:5px solid var(--ok)}
+
+/* 좁은 화면: 상태 배지·남은 시간·접수 기간이 카드 안에서 줄바꿈되게 */
+@media(max-width:520px){
+  .st{white-space:normal;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;text-align:left}
+  .st .bdg{margin:0}
+  .st b{display:block;margin:0;font-size:20px;white-space:nowrap}
+  .st .mut{flex-basis:100%}
+}
+body.side-open .st{white-space:normal;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+body.side-open .st .bdg{margin:0}
+body.side-open .st .mut{flex-basis:100%}
