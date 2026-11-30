@@ -78,7 +78,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset
 @media(max-width:520px){.thm button span{display:none}.n{grid-template-columns:1fr}.st{text-align:left}.st b{display:inline;margin-right:8px}}
 @media(prefers-reduced-motion:reduce){.thm i,.thm b,body{transition:none}}
 </style>
-<link rel="stylesheet" href="ui.css?v=9">
+<link rel="stylesheet" href="ui.css?v=10">
 </head>
 <body>
 <div class="thm" role="group" aria-label="화면 모드"><i aria-hidden="true"></i><button data-t="light" aria-pressed="false"><b>☀</b> <span>라이트</span></button><button data-t="dark" aria-pressed="false"><b>☾</b> <span>다크</span></button></div>
@@ -123,24 +123,27 @@ const stTxt=s=>s[1]==='open'?left(s[2])+' 남음':s[1]==='soon'?left(s[2])+' 후
 const dt=s=>{const d=new Date(s);return `${d.getMonth()+1}.${d.getDate()}`};
 // 올해가 아니면 연도까지: 27.03.26
 const dy=s=>{const d=new Date(s);return d.getFullYear()===new Date().getFullYear()?dt(s):`${String(d.getFullYear()).slice(2)}.${z2(d.getMonth()+1)}.${z2(d.getDate())}`};
-const card=n=>{const s=state(n);
+const myAll=()=>{try{return JSON.parse(localStorage.getItem('cyApply')||'{}')||{}}catch(e){return {}}};
+let MY={};
+const card=n=>{const s=state(n),my=MY[n.id];
   return `<a class="n" href="${esc(n.page)}">
-    <div><span class="tag ${n.agency==='SH'?'sh':''}">${esc(n.agency)}</span> <span class="tag gray">${esc(n.kind)}</span>
+    <div><span class="tag ${n.agency==='SH'?'sh':''}">${esc(n.agency)}</span> <span class="tag gray">${esc(n.kind)}</span>${my?` <span class="tag ok">신청 완료 · ${esc(my.type)}</span>`:''}
       <h2>${esc(n.title)}</h2><span class="mut">${esc(n.area)} · 공고일 ${esc(n.noticeDate)}</span></div>
     <div class="st ${s[1]}"><span class="bdg ${s[1]}">${s[0]}</span><b class="lv" data-s="${esc(n.applyStart)}" data-e="${esc(n.applyEnd)}" data-k="${s[1]}">${stTxt(s)}</b><span class="mut">접수 ${dt(n.applyStart)} ~ ${dt(n.applyEnd)}</span></div>
     <div class="facts"><span>청년 가능 <strong>${esc(n.youthTypes)}개 타입 · ${esc(n.youthUnits)}호</strong></span><span>월임대료 <strong>${(n.rentFrom/10000).toFixed(1)}만원~</strong></span><span>당첨 발표 <strong>${dy(n.winDate)}</strong></span>${n.youthNote?`<span>${esc(n.youthNote)}</span>`:''}</div></a>`};
 const srt=(a,b)=>{const o={open:0,soon:1,closed:2},x=state(a),y=state(b);return o[x[1]]-o[y[1]]||(x[1]==='closed'?new Date(b.applyEnd)-new Date(a.applyEnd):x[2]-y[2])};
 const empty=(t,s)=>`<div class="empty"><b>${t}</b><span class="mut">${s}</span></div>`;
-function draw(){
+function draw(){MY=myAll();
   const P=N.filter(n=>ag==='전체'||n.agency===ag);
   $('#tabs').innerHTML=AG.map(a=>`<button data-a="${a}" aria-pressed="${a===ag}">${a}<b>${a==='전체'?N.length:N.filter(n=>n.agency===a).length}</b></button>`).join('');
   const ys=N.map(ny).concat(TODAY.getFullYear()),y0=Math.min(...ys),y1=Math.max(...ys);
   $('#yy').textContent=yr+'년';$('#yp').disabled=yr<=y0;$('#yn').disabled=yr>=y1;
   $('#mg').innerHTML=Array.from({length:12},(_,k)=>{const m=k+1,c=P.filter(n=>ny(n)===yr&&nm(n)===m).length,cur=yr===TODAY.getFullYear()&&m===TODAY.getMonth()+1;
     return `<a href="month.html?y=${yr}&m=${m}" class="${c?'':'z'} ${cur?'cur':''}" aria-label="${yr}년 ${m}월 공고 ${c}건"><span>${m}월</span><small>${c?c+'건':'–'}</small></a>`}).join('');
-  const HF=[['전체',['open','soon'],'접수 중·예정'],['접수 중',['open'],'접수 중'],['예정',['soon'],'접수 예정']];
-  $('#hf').innerHTML=HF.map(f=>`<button data-f="${f[0]}" aria-pressed="${f[0]===hf}">${f[0]}<b>${P.filter(n=>f[1].includes(state(n)[1])).length}</b></button>`).join('');
-  const F=HF.find(f=>f[0]===hf),L=P.filter(n=>F[1].includes(state(n)[1]));$('#lt').textContent=F[2]+' '+L.length+'건';
+  const HF=[['전체',['open','soon'],'접수 중·예정'],['접수 중',['open'],'접수 중'],['예정',['soon'],'접수 예정'],['내 신청',null,'내 신청']];
+  const hit=(f,n)=>f[1]?f[1].includes(state(n)[1]):!!MY[n.id];
+  $('#hf').innerHTML=HF.map(f=>`<button data-f="${f[0]}" aria-pressed="${f[0]===hf}">${f[0]}<b>${P.filter(n=>hit(f,n)).length}</b></button>`).join('');
+  const F=HF.find(f=>f[0]===hf),L=P.filter(n=>hit(F,n));$('#lt').textContent=F[2]+' '+L.length+'건';
   const none=empty(F[2]+' 공고가 없어요','위 탭을 바꾸거나, 달력에서 월을 눌러 그 달 공고를 볼 수 있어요.');
   $('#list').innerHTML=L.length?L.sort(srt).map(card).join(''):none;
 }
@@ -164,6 +167,6 @@ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#ti
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
-<script src="fx.js?v=9" defer></script>
+<script src="fx.js?v=10" defer></script>
 </body>
 </html>

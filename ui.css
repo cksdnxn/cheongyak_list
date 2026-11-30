@@ -119,3 +119,6 @@ body.side-open .mg{grid-template-columns:repeat(4,minmax(0,1fr))}
 .n:has(.bdg.open){border-left:5px solid var(--hot)}
 .n:has(.bdg.soon){border-left:5px solid var(--blue)}
 .n:has(.bdg.closed) h2{color:var(--mut)}
+
+.tag.ok{background:light-dark(#dff5e8,#12301f);color:var(--ok)}
+.n:has(.tag.ok){border-right:5px solid var(--ok)}
