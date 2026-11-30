@@ -101,3 +101,12 @@ body.side-open .st{text-align:left}
 body.side-open .mg{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:899px){#sbBtn,#side{display:none}body.side-open{padding-right:0}}
 @media(prefers-reduced-motion:reduce){.rp{display:none}}
+
+/* 옆에서 보는 중인 공고 강조 + 닫기 버튼 */
+.n.sel,.n.sel:hover{border-color:var(--hot)}
+.n.sel::before{content:"";position:absolute;inset:-2px;border-radius:20px;border:2px solid var(--hot);pointer-events:none;animation:selring 1.8s ease-out infinite}
+@keyframes selring{0%{opacity:.9;transform:scale(1)}75%,100%{opacity:0;transform:scale(1.035,1.14)}}
+#sbBtn .ic-x{display:none}
+#sbBtn.x{background:var(--hot);color:#fff}
+#sbBtn.x .ic-o{display:none}#sbBtn.x .ic-x{display:block}
+#sbBtn.x::after{content:"옆 화면 닫기"}
