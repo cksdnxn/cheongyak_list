@@ -1,6 +1,6 @@
 // 청약 요약 서비스워커: 항상 최신을 먼저 받고, 인터넷이 없을 때만 저장해 둔 화면을 쓴다
-const V = 'cheongyak-v14';
-const CORE = ['./', './index.html', './month.html', './ui.css?v=11', './fx.js?v=11', './notices.json', './manifest.webmanifest',
+const V = 'cheongyak-v15';
+const CORE = ['./', './index.html', './month.html', './ui.css?v=12', './fx.js?v=12', './notices.json', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   './notices/lh-20261119-seoul/'];
 self.addEventListener('install', e => {

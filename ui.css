@@ -133,3 +133,6 @@ body.side-open .mg{grid-template-columns:repeat(4,minmax(0,1fr))}
 body.side-open .st{white-space:normal;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 body.side-open .st .bdg{margin:0}
 body.side-open .st .mut{flex-basis:100%}
+
+/* 폰·좁은 화면: 라이트/다크 버튼은 맨 위에만 두고 스크롤을 따라오지 않게 */
+@media(max-width:899px){.thm{position:absolute}}
