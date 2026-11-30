@@ -1,0 +1,73 @@
+/* 청약 요약 공통 꾸밈: 배너·버튼·패널의 깊이감과 움직임. 각 페이지의 기본 스타일 위에 덧입힌다. */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+
+/* 배너 */
+.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:0 0 28px 28px;
+  background:linear-gradient(135deg,light-dark(#2f63f0,#1b3276) 0%,light-dark(#1b41c2,#111d4a) 55%,light-dark(#4433cf,#211c5c) 100%)}
+.hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(46px);pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
+.hero::before{width:360px;height:360px;right:-90px;top:-140px;background:#63b6ff;opacity:.55}
+.hero::after{width:280px;height:280px;left:-70px;bottom:-160px;background:#ff5a36;opacity:.32;animation-duration:19s;animation-direction:alternate-reverse}
+@keyframes drift{to{transform:translate(-46px,34px) scale(1.18)}}
+.hero .wrap>*{animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+.hero .wrap>*:nth-child(2){animation-delay:.06s}.hero .wrap>*:nth-child(3){animation-delay:.12s}
+.hero .wrap>*:nth-child(4){animation-delay:.18s}.hero .wrap>*:nth-child(5){animation-delay:.24s}
+.hero .dead,.hero .sum div{backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.16)}
+
+/* 패널 */
+.n,.c,.cal,.tip,main .sum div,.det,.empty,.chk label,.warn{
+  box-shadow:0 1px 2px rgba(16,24,40,.05),0 10px 28px -14px rgba(16,24,40,.22)}
+.n,.cal,.tip,main .sum div{border:1px solid var(--line)}
+.n,.c,.mg a,.chk label{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,border-color .2s,background-color .35s}
+.n{position:relative;border-radius:20px}
+.n::after{content:"›";position:absolute;right:18px;bottom:14px;font-size:22px;line-height:1;color:var(--blue);opacity:0;transform:translateX(-8px);transition:opacity .25s,transform .25s}
+@media(hover:hover){
+  .n:hover,.c:hover,.mg a:hover,.chk label:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(16,24,40,.06),0 18px 36px -14px rgba(31,79,216,.38)}
+  .n:hover::after{opacity:1;transform:none}
+}
+.n:active,.c:active,.mg a:active{transform:scale(.98)}
+.cal{border-radius:22px}
+
+/* 달력 칸 */
+.mg a{position:relative;border-radius:16px}
+.mg a:not(.z){background:var(--blueBg)}
+.mg a:not(.z) span{color:var(--blue)}
+.mg .cur{border-color:var(--blue)}
+.mg .cur::after{content:"";position:absolute;inset:-2px;border-radius:16px;border:2px solid var(--blue);opacity:0;animation:ring 2.4s ease-out infinite;pointer-events:none}
+@keyframes ring{0%{opacity:.7;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.12)}}
+
+/* 버튼 */
+.tabs button,.bar button,.seg button,.yr button,#inst,.mnav a,.pb,.back,.nl{
+  transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .25s,color .25s,border-color .25s,box-shadow .25s}
+@media(hover:hover){
+  .tabs button:hover,.bar button:hover,.yr button:not([disabled]):hover,#inst:hover,.mnav a:hover{transform:translateY(-2px);box-shadow:0 8px 18px -8px rgba(16,24,40,.35)}
+  .tabs button:hover,.mnav a:hover{background:rgba(255,255,255,.16)}
+  .tabs button[aria-pressed=true]:hover{background:#fff}
+}
+.tabs button:active,.bar button:active,.seg button:active,.yr button:active,#inst:active,.mnav a:active{transform:scale(.93)}
+.tabs button[aria-pressed=true],.bar button[aria-pressed=true]{box-shadow:0 8px 18px -8px rgba(16,24,40,.45)}
+#inst{box-shadow:0 10px 22px -10px var(--blue)}
+
+/* 접수 중 표시 */
+.st.open b::before,.tag.hot::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:middle;animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 55%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
+
+/* 등장 */
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+body.anim .n,body.anim .mg a,body.anim main .sum div,body.anim .cards .c,body.anim .empty{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+body.anim :is(.n,.mg a,main .sum div,.cards .c):nth-child(2){animation-delay:.04s}
+body.anim :is(.n,.mg a,main .sum div,.cards .c):nth-child(3){animation-delay:.08s}
+body.anim :is(.n,.mg a,main .sum div,.cards .c):nth-child(4){animation-delay:.12s}
+body.anim :is(.n,.mg a,main .sum div,.cards .c):nth-child(5){animation-delay:.16s}
+body.anim :is(.n,.mg a,main .sum div,.cards .c):nth-child(6){animation-delay:.2s}
+body.anim :is(.n,.mg a,main .sum div,.cards .c):nth-child(7){animation-delay:.24s}
+body.anim :is(.n,.mg a,main .sum div,.cards .c):nth-child(8){animation-delay:.28s}
+body.anim :is(.n,.mg a,main .sum div,.cards .c):nth-child(n+9){animation-delay:.32s}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.rv.on{opacity:1;transform:none}
+.det>*{animation:up .35s cubic-bezier(.2,.8,.2,1) both}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+}
