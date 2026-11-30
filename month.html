@@ -65,7 +65,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset
 .tag.sh{background:light-dark(#e6f6ee,#10291d);color:var(--ok)}
 .tag.gray{background:var(--bg);color:var(--mut);border:1px solid var(--line)}
 .st{text-align:right;white-space:nowrap}
-.st b{display:block;font-size:22px;line-height:1.15}
+.st b{display:block;font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums}
 .st.open b{color:var(--hot)}.st.soon b{color:var(--blue)}.st.closed b{color:var(--mut)}
 .facts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);padding-top:10px;border-top:1px solid var(--line)}
 .facts strong{color:var(--ink);font-weight:500}
@@ -118,13 +118,15 @@ $('#ttl').textContent=`${yr}년 ${mo}월`;document.title=`${yr}년 ${mo}월 공�
 $('#pv').href=lnk(yr,mo-1);$('#nx').href=lnk(yr,mo+1);
 function state(n){const now=new Date(),s=new Date(n.applyStart),e=new Date(n.applyEnd);
   if(now<s)return ['접수 예정','soon',s-now];if(now<=e)return ['접수 중','open',e-now];return ['마감','closed',0]}
-function left(ms){const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d>0?`${d}일 ${h}시간`:(h>0?`${h}시간 ${m}분`:`${m}분`)}
+const z2=n=>String(n).padStart(2,'0');
+function left(ms){const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return (d>0?`${d}일 `:'')+(d>0||h>0?`${h}시간 `:'')+`${z2(m)}분 ${z2(s)}초`}
+const stTxt=s=>s[1]==='open'?left(s[2])+' 남음':s[1]==='soon'?left(s[2])+' 후 시작':'접수 마감';
 const dt=s=>{const d=new Date(s);return `${d.getMonth()+1}.${d.getDate()}`};
 const card=n=>{const s=state(n);
   return `<a class="n" href="${esc(n.page)}">
     <div><span class="tag ${n.agency==='SH'?'sh':''}">${esc(n.agency)}</span> <span class="tag gray">${esc(n.kind)}</span>
       <h2>${esc(n.title)}</h2><span class="mut">${esc(n.area)} · 공고일 ${esc(n.noticeDate)}</span></div>
-    <div class="st ${s[1]}"><b>${s[1]==='open'?left(s[2])+' 남음':s[1]==='soon'?left(s[2])+' 후 시작':'접수 마감'}</b><span class="mut">${s[0]} · ${dt(n.applyStart)} ~ ${dt(n.applyEnd)}</span></div>
+    <div class="st ${s[1]}"><b class="lv" data-s="${esc(n.applyStart)}" data-e="${esc(n.applyEnd)}" data-k="${s[1]}">${stTxt(s)}</b><span class="mut">${s[0]} · ${dt(n.applyStart)} ~ ${dt(n.applyEnd)}</span></div>
     <div class="facts"><span>청년 가능 <strong>${esc(n.youthTypes)}개 타입 · ${esc(n.youthUnits)}호</strong></span><span>월임대료 <strong>${(n.rentFrom/10000).toFixed(1)}만원~</strong></span><span>당첨 발표 <strong>${dt(n.winDate)}</strong></span>${n.youthNote?`<span>${esc(n.youthNote)}</span>`:''}</div></a>`};
 const srt=(a,b)=>{const o={open:0,soon:1,closed:2},x=state(a),y=state(b);return o[x[1]]-o[y[1]]||(x[1]==='closed'?new Date(b.applyEnd)-new Date(a.applyEnd):x[2]-y[2])};
 const empty=(t,s)=>`<div class="empty"><b>${t}</b><span class="mut">${s}</span></div>`;
@@ -141,6 +143,8 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('#flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fl=b.dataset.f;draw()});
 fetch('notices.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{N=j;draw()}).catch(()=>{$('#list').innerHTML=empty('공고 목록을 불러오지 못했어요','인터넷 연결 후 다시 열어 주세요.')});
 draw();const tk=setInterval(draw,60000);
+// 남은 시간은 1초마다 글자만 바꾼다(접수 시작·마감 순간에는 목록을 다시 그림)
+const tk1=setInterval(()=>{let re=false;document.querySelectorAll('.lv').forEach(el=>{const s=state({applyStart:el.dataset.s,applyEnd:el.dataset.e});if(s[1]!==el.dataset.k)re=true;else if(s[1]!=='closed')el.textContent=stTxt(s)});if(re)draw()},1000);
 const RT=document.documentElement;
 function setT(t){if(t)RT.dataset.theme=t;const eff=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.querySelectorAll('.thm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===eff));$('.thm').dataset.on=eff;try{if(t)localStorage.setItem('lhT',t)}catch(e){}}
 let t0=null;try{t0=localStorage.getItem('lhT')}catch(e){}setT(t0||'');
