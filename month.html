@@ -84,7 +84,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset
 @media(max-width:520px){.thm button span{display:none}.n{grid-template-columns:1fr}.st{text-align:left}.st b{display:inline;margin-right:8px}}
 @media(prefers-reduced-motion:reduce){.thm i,.thm b,body{transition:none}}
 </style>
-<link rel="stylesheet" href="ui.css?v=8">
+<link rel="stylesheet" href="ui.css?v=9">
 </head>
 <body>
 <div class="thm" role="group" aria-label="화면 모드"><i aria-hidden="true"></i><button data-t="light" aria-pressed="false"><b>☀</b> <span>라이트</span></button><button data-t="dark" aria-pressed="false"><b>☾</b> <span>다크</span></button></div>
@@ -126,7 +126,7 @@ const card=n=>{const s=state(n);
   return `<a class="n" href="${esc(n.page)}">
     <div><span class="tag ${n.agency==='SH'?'sh':''}">${esc(n.agency)}</span> <span class="tag gray">${esc(n.kind)}</span>
       <h2>${esc(n.title)}</h2><span class="mut">${esc(n.area)} · 공고일 ${esc(n.noticeDate)}</span></div>
-    <div class="st ${s[1]}"><b class="lv" data-s="${esc(n.applyStart)}" data-e="${esc(n.applyEnd)}" data-k="${s[1]}">${stTxt(s)}</b><span class="mut">${s[0]} · ${dt(n.applyStart)} ~ ${dt(n.applyEnd)}</span></div>
+    <div class="st ${s[1]}"><span class="bdg ${s[1]}">${s[0]}</span><b class="lv" data-s="${esc(n.applyStart)}" data-e="${esc(n.applyEnd)}" data-k="${s[1]}">${stTxt(s)}</b><span class="mut">접수 ${dt(n.applyStart)} ~ ${dt(n.applyEnd)}</span></div>
     <div class="facts"><span>청년 가능 <strong>${esc(n.youthTypes)}개 타입 · ${esc(n.youthUnits)}호</strong></span><span>월임대료 <strong>${(n.rentFrom/10000).toFixed(1)}만원~</strong></span><span>당첨 발표 <strong>${dt(n.winDate)}</strong></span>${n.youthNote?`<span>${esc(n.youthNote)}</span>`:''}</div></a>`};
 const srt=(a,b)=>{const o={open:0,soon:1,closed:2},x=state(a),y=state(b);return o[x[1]]-o[y[1]]||(x[1]==='closed'?new Date(b.applyEnd)-new Date(a.applyEnd):x[2]-y[2])};
 const empty=(t,s)=>`<div class="empty"><b>${t}</b><span class="mut">${s}</span></div>`;
@@ -152,6 +152,6 @@ $('.thm').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
-<script src="fx.js?v=8" defer></script>
+<script src="fx.js?v=9" defer></script>
 </body>
 </html>
