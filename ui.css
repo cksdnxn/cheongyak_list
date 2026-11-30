@@ -136,3 +136,12 @@ body.side-open .st .mut{flex-basis:100%}
 
 /* 폰·좁은 화면: 라이트/다크 버튼은 맨 위에만 두고 스크롤을 따라오지 않게 */
 @media(max-width:899px){.thm{position:absolute}}
+
+/* 내 신청 모아보기 버튼(기록이 있을 때만 보임) */
+.mylink{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:46px;padding:0 20px;border-radius:99px;background:#fff;color:#11804a;font-weight:700;text-decoration:none;box-shadow:0 10px 22px -10px rgba(0,0,0,.5);transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.mylink::before{content:"";width:10px;height:10px;border-radius:50%;background:#11804a}
+@media(hover:hover){.mylink:hover{transform:translateY(-2px)}}
+.mylink:active{transform:scale(.95)}
+/* 당첨자 발표일이 지난 신청: 패널 전체를 어둡게, 회색으로 */
+.n.past{filter:grayscale(1);opacity:.62;background:color-mix(in srgb,var(--ink) 22%,var(--bg));border-color:color-mix(in srgb,var(--ink) 30%,var(--bg));box-shadow:none}
+.n.past:hover{opacity:.75}

@@ -78,7 +78,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset
 @media(max-width:520px){.thm button span{display:none}.n{grid-template-columns:1fr}.st{text-align:left}.st b{display:inline;margin-right:8px}}
 @media(prefers-reduced-motion:reduce){.thm i,.thm b,body{transition:none}}
 </style>
-<link rel="stylesheet" href="ui.css?v=12">
+<link rel="stylesheet" href="ui.css?v=13">
 </head>
 <body>
 <div class="thm" role="group" aria-label="화면 모드"><i aria-hidden="true"></i><button data-t="light" aria-pressed="false"><b>☀</b> <span>라이트</span></button><button data-t="dark" aria-pressed="false"><b>☾</b> <span>다크</span></button></div>
@@ -87,6 +87,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset
   <h1>청약 요약</h1>
   <p>LH·SH 공고를 청년이 신청 가능한 것만 골라 한눈에</p>
   <div class="tabs" id="tabs" role="group" aria-label="기관"></div>
+  <a class="mylink" id="myLink" href="my.html" hidden></a>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -134,6 +135,7 @@ const card=n=>{const s=state(n),my=MY[n.id];
 const srt=(a,b)=>{const o={open:0,soon:1,closed:2},x=state(a),y=state(b);return o[x[1]]-o[y[1]]||(x[1]==='closed'?new Date(b.applyEnd)-new Date(a.applyEnd):x[2]-y[2])};
 const empty=(t,s)=>`<div class="empty"><b>${t}</b><span class="mut">${s}</span></div>`;
 function draw(){MY=myAll();
+  {const c=N.filter(n=>MY[n.id]).length,a=$('#myLink');a.hidden=!c;a.textContent=`내 신청 ${c}건 모아보기 →`}
   const P=N.filter(n=>ag==='전체'||n.agency===ag);
   $('#tabs').innerHTML=AG.map(a=>`<button data-a="${a}" aria-pressed="${a===ag}">${a}<b>${a==='전체'?N.length:N.filter(n=>n.agency===a).length}</b></button>`).join('');
   const ys=N.map(ny).concat(TODAY.getFullYear()),y0=Math.min(...ys),y1=Math.max(...ys);
@@ -167,6 +169,6 @@ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#ti
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
-<script src="fx.js?v=12" defer></script>
+<script src="fx.js?v=13" defer></script>
 </body>
 </html>
