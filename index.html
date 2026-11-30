@@ -121,12 +121,14 @@ const z2=n=>String(n).padStart(2,'0');
 function left(ms){const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return (d>0?`${d}일 `:'')+(d>0||h>0?`${h}시간 `:'')+`${z2(m)}분 ${z2(s)}초`}
 const stTxt=s=>s[1]==='open'?left(s[2])+' 남음':s[1]==='soon'?left(s[2])+' 후 시작':'접수 마감';
 const dt=s=>{const d=new Date(s);return `${d.getMonth()+1}.${d.getDate()}`};
+// 올해가 아니면 연도까지: 27.03.26
+const dy=s=>{const d=new Date(s);return d.getFullYear()===new Date().getFullYear()?dt(s):`${String(d.getFullYear()).slice(2)}.${z2(d.getMonth()+1)}.${z2(d.getDate())}`};
 const card=n=>{const s=state(n);
   return `<a class="n" href="${esc(n.page)}">
     <div><span class="tag ${n.agency==='SH'?'sh':''}">${esc(n.agency)}</span> <span class="tag gray">${esc(n.kind)}</span>
       <h2>${esc(n.title)}</h2><span class="mut">${esc(n.area)} · 공고일 ${esc(n.noticeDate)}</span></div>
     <div class="st ${s[1]}"><span class="bdg ${s[1]}">${s[0]}</span><b class="lv" data-s="${esc(n.applyStart)}" data-e="${esc(n.applyEnd)}" data-k="${s[1]}">${stTxt(s)}</b><span class="mut">접수 ${dt(n.applyStart)} ~ ${dt(n.applyEnd)}</span></div>
-    <div class="facts"><span>청년 가능 <strong>${esc(n.youthTypes)}개 타입 · ${esc(n.youthUnits)}호</strong></span><span>월임대료 <strong>${(n.rentFrom/10000).toFixed(1)}만원~</strong></span><span>당첨 발표 <strong>${dt(n.winDate)}</strong></span>${n.youthNote?`<span>${esc(n.youthNote)}</span>`:''}</div></a>`};
+    <div class="facts"><span>청년 가능 <strong>${esc(n.youthTypes)}개 타입 · ${esc(n.youthUnits)}호</strong></span><span>월임대료 <strong>${(n.rentFrom/10000).toFixed(1)}만원~</strong></span><span>당첨 발표 <strong>${dy(n.winDate)}</strong></span>${n.youthNote?`<span>${esc(n.youthNote)}</span>`:''}</div></a>`};
 const srt=(a,b)=>{const o={open:0,soon:1,closed:2},x=state(a),y=state(b);return o[x[1]]-o[y[1]]||(x[1]==='closed'?new Date(b.applyEnd)-new Date(a.applyEnd):x[2]-y[2])};
 const empty=(t,s)=>`<div class="empty"><b>${t}</b><span class="mut">${s}</span></div>`;
 function draw(){
