@@ -1,6 +1,6 @@
 // 청약 요약 서비스워커: 화면은 캐시 우선(오프라인), 공고 목록은 네트워크 우선
-const V = 'cheongyak-v3';
-const CORE = ['./', './index.html', './notices.json', './manifest.webmanifest',
+const V = 'cheongyak-v4';
+const CORE = ['./', './index.html', './month.html', './notices.json', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   './notices/lh-20261119-seoul/'];
 self.addEventListener('install', e => {
