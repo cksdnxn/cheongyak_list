@@ -40,7 +40,7 @@
 
 ## 3. 앱에 추가·배포 (자동으로 끝까지 진행)
 저장소 `cksdnxn/cheongyak_list`를 푸시 권한으로 연결하고 `gh-pages` 브랜치에서 작업한다.
-1. `notices/<기관소문자>-<공고일YYYYMMDD>-<영문이름>/index.html`로 요약 페이지를 넣는다. 로컬용 HTML에 다음을 더한다: `noindex` 메타, `../../manifest.webmanifest`·아이콘 링크, 상단 `← 공고 목록`(`../../`), 서비스워커 등록(`../../sw.js`), 공통 꾸밈 `../../ui.css`(</head> 앞)와 `../../fx.js`(</body> 앞).
+1. `notices/<기관소문자>-<공고일YYYYMMDD>-<영문이름>/index.html`로 요약 페이지를 넣는다. 로컬용 HTML에 다음을 더한다: `noindex` 메타, `../../manifest.webmanifest`·아이콘 링크, 상단 `← 공고 목록`(`../../`, `target="_top"`), 서비스워커 등록(`../../sw.js`), 공통 꾸밈 `../../ui.css`(</head> 앞)와 `../../fx.js`(</body> 앞).
 2. `notices.json`에 항목을 추가한다(기존 항목과 같은 필드. `agency`는 `LH` 또는 `SH`, `noticeDate`는 공고일 — 첫 화면 달력이 이 날짜로 월을 나눈다).
 3. `sw.js`의 `V`를 한 단계 올리고 `CORE`에 새 공고 경로를 추가한다.
 4. `gh-pages`에 커밋·푸시하고, 사이트에서 새 공고가 열리는지 확인한다.
