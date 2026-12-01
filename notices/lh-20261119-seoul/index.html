@@ -64,6 +64,11 @@ body,.det,.c,.chk label,.band{transition:background-color .35s,color .35s,border
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .seg{display:inline-flex;gap:4px;padding:4px;border-radius:99px;background:var(--card)}
 .seg button{border:0;background:transparent}
+.maps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 0}
+.maps>span{font-size:14px;color:var(--mut);margin-right:4px}
+.mapb{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-size:15px}
+.mapb::before{content:"";width:10px;height:10px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#03c75a;flex:none}
+.mapb:hover{border-color:#03c75a}
 .segs{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
 .segs .seg{background:transparent;padding:0;gap:8px;flex-wrap:wrap;border-radius:0;--dv:color-mix(in srgb,var(--mut) 55%,transparent)}
 .segs .seg button{border:1px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -171,6 +176,7 @@ dialog .x{position:sticky;top:0;float:right;margin:8px;min-height:44px;padding:0
   <div class="bar" id="flt"></div>
   <div class="segs"><div class="seg" role="group" aria-label="소득 유무"><button id="inc1" aria-pressed="true">소득 있음</button><button id="inc0" aria-pressed="false">소득 없음</button></div><div class="seg" role="group" aria-label="정렬"><button id="so0" aria-pressed="true">기본 순</button><button id="so1" aria-pressed="false">대기 여유 순</button><button id="so2" aria-pressed="false">월세 낮은 순</button></div></div>
   <p class="note">대기 지수: 공급 호수 대비 줄 선 사람(기존 예비자+이번 모집) 비율. 낮을수록 공가가 났을 때 차례가 빨리 와요. 실제 신청 경쟁률(지원자÷모집)은 LH가 접수 후 공개해요.</p>
+  <div class="maps" id="maps"></div>
   <div class="cmp" style="margin-top:16px">
     <div class="cards" id="cards" role="listbox" aria-label="타입 목록"></div>
     <aside class="det" id="det" aria-live="polite"></aside>
@@ -281,6 +287,8 @@ function calc(d){const x=r(d),base=x[0]/10,A=have==null?base:have;let n;
 function calcOut(d){const c=calc(d);
  if(c.short>0)return `<div class="big no">보증금이 ${won(c.short)}만원 부족해요</div><div class="sub">최대로 낮춰도 보증금 ${won(c.min)}만원이 필요해요 (그때 월 ${won(r(d)[7])}원).</div>`;
  return `<div class="big">보증금 ${won(c.dep)}만원 → <em>월 ${won(c.rent)}원</em></div><div class="sub">${c.n===0?'기본 조건 그대로':(c.n>0?`기본보다 보증금 ${won(c.n*100)}만원 ↑, 월세 ${won(r(d)[1]-c.rent)}원 ↓`:`기본보다 보증금 ${won(-c.n*100)}만원 ↓, 월세 ${won(c.rent-r(d)[1])}원 ↑`)}${c.spare>0?` · 남는 돈 ${won(c.spare)}만원`:''}</div><div class="sub">공고일 기준 금액이에요. 전환은 100만원 단위이고, 실제 금액은 계약 때 다시 정해져요.</div>`}
+// 네이버 지도: 주소로 검색한 화면을 새 창으로 연다(괄호 안 동 이름은 뺌)
+const nmap=a=>'https://map.naver.com/p/search/'+encodeURIComponent('서울 '+a.replace(/\s*\(.*?\)\s*/g,' ').trim());
 function drawF(){$('#flt').innerHTML=cxs.map(c=>`<button data-c="${c}" aria-pressed="${c===cx}">${c}</button>`).join('')}
 function r(d){return inc?d.r1:d.r0}
 function draw(){
@@ -295,6 +303,7 @@ function draw(){
   <span class="m"><i style="width:${(x[1]/mx*100).toFixed(1)}%"></i></span></button>`}).join('');
  const d=D.find(d=>d.id===sel),x=r(d);
  $('#det').innerHTML=`<span class="tag">${d.pool}</span><h3>${d.cx} ${d.ty}</h3><p class="mut">${d.addr} · ${d.move}</p>
+  <p style="margin:8px 0 0"><a class="mapb" href="${nmap(d.addr)}" target="_blank" rel="noopener">네이버 지도에서 위치 보기 ↗</a></p>
   <dl class="kv"><dt>전용면적</dt><dd>${d.area}㎡ (약 ${(d.area/3.3058).toFixed(1)}평)</dd>
   <dt>금회 모집</dt><dd>${d.now}호 <span class="mut">(공급 ${d.hold}호 · 기존 예비자 ${d.wait}명)</span></dd>
   <dt>대기 지수</dt><dd>${q(d)}% <span class="mut">= (기존 예비자 ${d.wait} + 금회 ${d.now}) ÷ 공급 ${d.hold}호. 당첨돼도 최대 ${d.wait+d.now}번째 순번</span></dd>
@@ -321,6 +330,7 @@ $('#cards').addEventListener('click',e=>{const b=e.target.closest('.c');if(!b)re
 ['so0','so1','so2'].forEach((k,i)=>$('#'+k).addEventListener('click',()=>{so=i;draw()}));
 $('#inc1').addEventListener('click',()=>{inc=1;draw()});$('#inc0').addEventListener('click',()=>{inc=0;draw()});
 drawF();draw();
+$('#maps').innerHTML='<span>단지 위치 (네이버 지도)</span>'+[...new Map(D.map(d=>[d.cx,d.addr])).entries()].map(([c,a])=>`<a class="mapb" href="${nmap(a)}" target="_blank" rel="noopener">${c} ↗</a>`).join('');
 $('#det').addEventListener('input',e=>{const t=e.target;if(t.id!=='hv'&&t.id!=='hr')return;have=Math.max(0,+t.value||0);const d=D.find(d=>d.id===sel);
  if(t.id==='hr')$('#hv').value=have;else $('#hr').value=calc(d).dep;$('#co').innerHTML=calcOut(d);try{localStorage.setItem('lhHave',have)}catch(e){}});
 const dlg=$('#dlg');
